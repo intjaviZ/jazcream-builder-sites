@@ -1,0 +1,861 @@
+<!doctype html>
+<html lang="{{ site_lang }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ hero_name }} | {{ h1 }}</title>
+    <meta name="description" content="{{ meta_description }}">
+    <link rel="canonical" href="{{ canonical_url }}">
+    <meta name="robots" content="index,follow">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ hero_name }} | {{ h1 }}">
+    <meta property="og:description" content="{{ meta_description }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:site_name" content="{{ site_name }}">
+    <meta property="og:locale" content="{{ site_lang }}">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script type="application/ld+json">{{ json_ld | safe }}</script>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('blog-theme');
+                if (saved === 'dark' || saved === 'light') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <style>
+        /* ===== Tokens ===== */
+        :root {
+            color-scheme: light;
+            --deep-blue: #1E4260;
+            --primary-blue: #2F5F82;
+            --light-blue: #B3C4D2;
+            --primary-background: #E9EEF3;
+            --secondary-blue: #16222E;
+            --black: #0F0F0F;
+            --secondary-background: #DDE8F0;
+            --white: #CDD9E4;
+            --header-scrolled: rgba(233, 238, 243, .9);
+            --header-shadow: 0 1px 0 rgba(30, 66, 96, .12), 0 8px 24px rgba(22, 34, 46, .06);
+            --card-text: #CDD9E4;
+            --solid-btn-bg: #16222E;
+            --solid-btn-color: #CDD9E4;
+            --solid-btn-hover-bg: #1E4260;
+            --ghost-btn-color: #16222E;
+            --ghost-btn-hover-bg: #16222E;
+            --ghost-btn-hover-color: #CDD9E4;
+            --tag-bg: #2F5F82;
+            --tag-color: #CDD9E4;
+            --toggle-bg: rgba(47, 95, 130, .1);
+            --toggle-border: rgba(30, 66, 96, .28);
+            --toggle-color: #1E4260;
+            --hero-subtitle: #16222E;
+            --hr-color: #16222E;
+            --carousel-btn-bg: #1E4260;
+
+            --pad: clamp(1.5rem, 8vw, 2rem);
+            --gutter: max(var(--pad), calc((100vw - 68rem) / 2));
+            --ease: cubic-bezier(.22, .61, .36, 1);
+        }
+
+        [data-theme="dark"] {
+            color-scheme: dark;
+            --deep-blue: #67d8e6;
+            --primary-blue: #25d1da;
+            --light-blue: #3b5570;
+            --primary-background: #090b0f;
+            --secondary-blue: #131b29;
+            --black: #f1f5f9;
+            --secondary-background: #0f141d;
+            --white: #151c29;
+            --header-scrolled: rgba(9, 11, 15, .88);
+            --header-shadow: 0 1px 0 rgba(255, 255, 255, .08), 0 8px 24px rgba(0, 0, 0, .48);
+            --card-text: #e2e8f0;
+            --solid-btn-bg: #25d1da;
+            --solid-btn-color: #041317;
+            --solid-btn-hover-bg: #53e4ec;
+            --ghost-btn-color: #25d1da;
+            --ghost-btn-hover-bg: #25d1da;
+            --ghost-btn-hover-color: #041317;
+            --tag-bg: rgba(37, 209, 218, .15);
+            --tag-color: #67d8e6;
+            --toggle-bg: #171d28;
+            --toggle-border: rgba(37, 209, 218, .38);
+            --toggle-color: #f4f7fb;
+            --hero-subtitle: #e2e8f0;
+            --hr-color: rgba(37, 209, 218, .35);
+            --carousel-btn-bg: #172334;
+        }
+
+        /* ===== Base ===== */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; -webkit-text-size-adjust: 100%; }
+
+        body {
+            font-family: 'Instrument Sans', system-ui, sans-serif;
+            font-size: .875rem;
+            line-height: 1.45;
+            color: var(--black);
+            background: var(--primary-background);
+            overflow-x: hidden;
+        }
+
+        img { display: block; max-width: 100%; }
+        ul { list-style: none; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+        :focus-visible { outline: 2px solid var(--primary-blue); outline-offset: 3px; }
+
+        main > section { display: flow-root; padding-inline: var(--gutter); }
+
+        hr {
+            border: 0;
+            height: 1px;
+            margin: 2rem 0 2.2rem;
+            background: linear-gradient(90deg, transparent, var(--hr-color), transparent);
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1.15;
+            letter-spacing: -.01em;
+            color: var(--deep-blue);
+            margin-bottom: 1.25rem;
+        }
+
+        /* ===== Header / nav ===== */
+        .header {
+            position: fixed;
+            inset: 0 0 auto;
+            z-index: 100;
+            transition: background .3s, box-shadow .3s;
+        }
+
+        .header.is-scrolled {
+            background: var(--header-scrolled);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: var(--header-shadow);
+        }
+
+        .nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            max-width: 72rem;
+            margin-inline: auto;
+            padding: 1.75rem var(--pad);
+            transition: padding .3s var(--ease);
+        }
+
+        .header.is-scrolled .nav { padding-block: .8rem; }
+
+        .nav__brand {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .nav__logo {
+            border: 2px solid var(--primary-blue);
+            color: var(--primary-blue);
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1;
+            padding: .38rem .5rem;
+            transition: background-color .2s, color .2s, transform .2s var(--ease);
+        }
+
+        .nav__brand:hover .nav__logo {
+            background: var(--primary-blue);
+            color: var(--solid-btn-color);
+            transform: translateY(-1px);
+        }
+
+        .nav__actions {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+        }
+
+        .theme-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            height: 2.2rem;
+            padding: 0 .75rem;
+            border-radius: 999px;
+            border: 1px solid var(--toggle-border);
+            background: var(--toggle-bg);
+            color: var(--toggle-color);
+            font-size: .82rem;
+            font-weight: 600;
+            transition: background-color .2s, border-color .2s, transform .2s var(--ease);
+        }
+
+        .theme-toggle:hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-1px);
+        }
+
+        .theme-toggle__icon {
+            width: 1rem;
+            height: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle__icon--sun { display: none; }
+        .theme-toggle__icon--moon { display: inline-flex; }
+        [data-theme="dark"] .theme-toggle__icon--sun { display: inline-flex; }
+        [data-theme="dark"] .theme-toggle__icon--moon { display: none; }
+        .theme-toggle__label { display: none; }
+
+        .nav__toggle {
+            position: relative;
+            width: 1.6rem;
+            height: 1.2rem;
+            background: linear-gradient(var(--primary-blue), var(--primary-blue)) center / 100% 2px no-repeat;
+            transition: background-size .2s;
+        }
+
+        .nav__toggle::before,
+        .nav__toggle::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-blue);
+            transition: top .3s var(--ease), transform .3s var(--ease);
+        }
+
+        .nav__toggle::before { top: 0; }
+        .nav__toggle::after { top: calc(100% - 2px); }
+        .nav__toggle.is-open { background-size: 0 2px; }
+        .nav__toggle.is-open::before { top: calc(50% - 1px); transform: rotate(45deg); }
+        .nav__toggle.is-open::after { top: calc(50% - 1px); transform: rotate(-45deg); }
+
+        .nav__menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            padding: .25rem var(--pad) 1rem;
+            background: var(--primary-background);
+            box-shadow: 0 16px 24px rgba(22, 34, 46, .12);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-.5rem);
+            transition: opacity .25s, transform .3s var(--ease), visibility 0s .3s;
+        }
+
+        .nav__menu.is-open {
+            opacity: 1;
+            visibility: visible;
+            transform: none;
+            transition-delay: 0s;
+        }
+
+        .nav__menu a {
+            display: block;
+            padding: .85rem 0;
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--deep-blue);
+            border-bottom: 1px solid rgba(30, 66, 96, .15);
+            transition: color .2s, padding-left .25s var(--ease);
+        }
+
+        .nav__menu li:last-child a { border-bottom: 0; }
+        .nav__menu a:hover, .nav__menu a.is-active { color: var(--primary-blue); padding-left: .5rem; }
+
+        /* ===== Botones ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: .8rem;
+            height: 2.45rem;
+            padding: 0 1.1rem;
+            border: 2px solid var(--ghost-btn-color);
+            border-radius: .65rem;
+            font-size: .95rem;
+            font-weight: 500;
+            transition: transform .25s var(--ease), box-shadow .25s, background .25s, color .25s, border-color .25s;
+        }
+
+        .btn img { display: none; }
+
+        .btn::before {
+            content: "";
+            width: 1.2rem;
+            height: 1.2rem;
+            background: currentColor;
+            -webkit-mask: var(--icon) center / contain no-repeat;
+            mask: var(--icon) center / contain no-repeat;
+        }
+
+        .btn--ghost {
+            color: var(--ghost-btn-color);
+            --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z'/%3E%3C/svg%3E");
+        }
+
+        .btn--solid {
+            color: var(--solid-btn-color);
+            background: var(--solid-btn-bg);
+            border-color: var(--solid-btn-bg);
+            --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H8.2a2 2 0 0 0-1.9 1.4L3 17zM4.5 20 7 9.6A1 1 0 0 1 8 9h13.2a1 1 0 0 1 1 1.3l-2.4 8.4a1.5 1.5 0 0 1-1.4 1.1z'/%3E%3C/svg%3E");
+        }
+
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(22, 34, 46, .22); }
+        .btn--ghost:hover { background: var(--ghost-btn-hover-bg); color: var(--ghost-btn-hover-color); }
+        .btn--solid:hover { background: var(--solid-btn-hover-bg); border-color: var(--solid-btn-hover-bg); }
+        .btn:active { transform: translateY(0); }
+
+        /* ===== Hero ===== */
+        .hero {
+            min-height: 100vh;
+            min-height: 100svh;
+            padding-top: 6.4rem;
+            padding-bottom: 3rem;
+            display: flex;
+            flex-direction: column;
+            background: var(--primary-background);
+        }
+
+        .hero__photo { align-self: center; width: min(70vw, 19rem); margin-bottom: 2.5rem; }
+        .hero__photo img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
+
+        .hero__titles h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.15; color: var(--hero-subtitle); }
+        .hero__titles h1 { font-size: 2rem; font-weight: 600; line-height: 1.15; letter-spacing: -.01em; color: var(--primary-blue); margin-top: .2rem; }
+
+        .hero__text { margin-top: 2.25rem; max-width: 36rem; }
+        .hero__text span { font-weight: 600; color: var(--primary-blue); }
+        .hero__links { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.5rem; }
+
+        /* Entrada del hero (único momento animado al cargar) */
+        @keyframes rise { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+        @keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+
+        .hero__photo { animation: pop .8s var(--ease) both; }
+        .hero__titles { animation: rise .7s .15s var(--ease) both; }
+        .hero__text { animation: rise .7s .3s var(--ease) both; }
+        .hero__links { animation: rise .7s .45s var(--ease) both; }
+
+        /* ===== Sobre mí + herramientas ===== */
+        .about { background: var(--secondary-background); padding-bottom: 3.5rem; }
+        .about__text { max-width: 44rem; }
+        .tools .section-title { margin-bottom: 1.6rem; }
+
+        .carousel { display: flex; align-items: center; gap: 1.1rem; max-width: 60rem; --visible: 1; }
+
+        .carousel__viewport {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            padding: .25rem .5rem 1rem;
+            margin: -.25rem -.5rem -1rem;
+            touch-action: pan-y;
+        }
+
+        .carousel__track {
+            position: relative;
+            display: flex;
+            gap: 1rem;
+            transition: transform 1s var(--ease);
+        }
+
+        .tool {
+            flex: 0 0 calc((100% - (var(--visible) - 1) * 1rem) / var(--visible));
+            height: 9.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: .7rem;
+            background: var(--white);
+            border: 1px solid var(--deep-blue);
+            border-radius: 1.6rem;
+            box-shadow: 0 4px 6px rgba(22, 34, 46, .35);
+            user-select: none;
+            transition: transform .6s var(--ease), box-shadow .3s;
+        }
+
+        .tool:hover { transform: translateY(-4px); box-shadow: 0 10px 16px rgba(22, 34, 46, .3); }
+        .tool img { height: 3.4rem; width: auto; max-width: 70%; object-fit: contain; pointer-events: none; }
+        .tool p { font-size: 1.05rem; font-weight: 500; color: var(--black); }
+
+        .carousel__btn {
+            flex: none;
+            width: 2.45rem;
+            height: 2.45rem;
+            border-radius: 50%;
+            background-color: var(--carousel-btn-bg);
+            border: 1px solid var(--toggle-border);
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: 1.4rem;
+            transition: transform .25s var(--ease), background-color .25s;
+        }
+
+        .carousel__btn--prev { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B3C4D2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 5l-7 7 7 7'/%3E%3C/svg%3E"); }
+        .carousel__btn--next { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B3C4D2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E"); }
+        .carousel__btn:hover { background-color: var(--primary-blue); transform: scale(1.1); }
+        .carousel__btn:active { transform: scale(.94); }
+
+        /* ===== Experiencia ===== */
+        .experience, .talks { background: var(--primary-background); }
+        .experience { padding-bottom: 3.5rem; }
+
+        .cards { display: grid; gap: .8rem; padding-inline: 1.8rem; }
+
+        .card {
+            padding: 1.1rem 1.1rem 1rem;
+            color: var(--card-text);
+            background: var(--secondary-blue);
+            border: 1px solid var(--primary-blue);
+            border-radius: .75rem;
+            box-shadow: 0 3px 6px rgba(15, 15, 15, .3);
+            transition: transform .3s var(--ease), box-shadow .3s, border-color .3s;
+        }
+
+        .card:hover { transform: translateY(-4px); border-color: var(--light-blue); box-shadow: 0 12px 20px rgba(15, 15, 15, .3); }
+        .card__head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+        .card__head h3 { font-size: 1.1rem; font-weight: 400; color: var(--card-text); }
+        .card__head span { font-size: .75rem; font-weight: 700; color: var(--card-text); }
+        .card p { margin: .9rem 0 .9rem; font-size: .8rem; line-height: 1.55; }
+
+        .tags { display: flex; flex-wrap: wrap; gap: .45rem; }
+        .tags li { padding: .2rem .5rem; font-size: .68rem; color: var(--tag-color); background: var(--tag-bg); border-radius: .25rem; }
+
+        /* ===== Presentaciones ===== */
+        .talks { padding-bottom: 1rem; }
+        .talks__list { display: grid; gap: 1.1rem; }
+
+        .talk {
+            padding: 1.1rem;
+            background: var(--white);
+            border-radius: .75rem;
+            transition: transform .3s var(--ease), box-shadow .3s;
+        }
+
+        .talk:hover { transform: translateY(-4px); box-shadow: 0 12px 22px rgba(22, 34, 46, .18); }
+        .talk img { width: 100%; aspect-ratio: 418 / 270; object-fit: cover; border-radius: .5rem; background: var(--light-blue); }
+        .talk > div { margin-top: 1.4rem; }
+        .talk span { display: block; font-size: .75rem; color: var(--black); }
+        .talk h3 { margin-top: .5rem; font-size: 1.2rem; font-weight: 500; line-height: 1.2; color: var(--primary-blue); }
+        .talk p { margin-top: 1rem; font-size: .85rem; line-height: 1.5; color: var(--black); }
+
+        /* Aparición de tarjetas (la aplica main.js y se retira al terminar) */
+        .reveal { opacity: 0; transform: translateY(1.5rem); transition: opacity .7s var(--ease), transform .7s var(--ease); transition-delay: var(--d, 0s); }
+        .reveal.is-visible { opacity: 1; transform: none; }
+
+        /* ===== Footer ===== */
+        .footer {
+            padding: 1.75rem var(--gutter) 1.5rem;
+            background: var(--secondary-background);
+        }
+
+        .footer__name { font-size: 1.1rem; font-weight: 500; color: var(--black); }
+        .footer__links { display: grid; gap: .6rem; margin-top: 1rem; }
+        .footer__links a { transition: color .2s; }
+        .footer__links a:hover { color: var(--primary-blue); text-decoration: underline; text-underline-offset: 3px; }
+        .footer__copy { display: block; margin-top: 1.75rem; font-size: .9rem; }
+        .footer__copy strong { font-weight: 700; }
+
+        /* ===== Tablet ===== */
+        @media (min-width: 40rem) {
+            .theme-toggle__label { display: inline; }
+            .carousel { --visible: 2; }
+            .cards { padding-inline: 0; grid-template-columns: repeat(2, 1fr); }
+            .talks__list { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* ===== Escritorio ===== */
+        @media (min-width: 48rem) {
+            body { font-size: 1rem; }
+            html { scroll-padding-top: 5rem; }
+
+            .nav__toggle { display: none; }
+
+            .nav__menu {
+                position: static;
+                display: flex;
+                gap: 2rem;
+                padding: 0;
+                background: none;
+                box-shadow: none;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+            }
+
+            .nav__menu a { position: relative; padding: .3rem 0; font-size: .95rem; border: 0; }
+            .nav__menu a:hover, .nav__menu a.is-active { padding-left: 0; }
+
+            .nav__menu a::after {
+                content: "";
+                position: absolute;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                height: 2px;
+                background: var(--primary-blue);
+                transform: scaleX(0);
+                transform-origin: left;
+                transition: transform .3s var(--ease);
+            }
+
+            .nav__menu a:hover::after, .nav__menu a.is-active::after { transform: scaleX(1); }
+
+            .hero {
+                display: grid;
+                grid-template-columns: 1.15fr .85fr;
+                grid-template-areas: "titles photo" "text photo" "links photo";
+                grid-template-rows: repeat(3, max-content);
+                align-content: center;
+                column-gap: 4rem;
+                padding-top: 7rem;
+            }
+
+            .hero__photo { grid-area: photo; align-self: center; justify-self: center; width: min(100%, 24rem); margin: 0; }
+            .hero__titles { grid-area: titles; }
+            .hero__text { grid-area: text; }
+            .hero__links { grid-area: links; }
+            .hero__titles h2 { font-size: 1.75rem; }
+            .hero__titles h1 { font-size: 3.25rem; }
+            .hero__text { font-size: 1.05rem; margin-top: 2rem; }
+
+            .section-title { font-size: 2rem; margin-bottom: 1.5rem; }
+            .about__text { font-size: 1.05rem; line-height: 1.6; }
+            .about, .experience { padding-bottom: 5rem; }
+            .talks { padding-bottom: 5rem; }
+
+            .cards { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+            .card { padding: 1.5rem; }
+            .card__head h3 { font-size: 1.25rem; }
+            .card p { font-size: .9rem; }
+            .tags li { font-size: .75rem; }
+
+            .talk { display: grid; grid-template-columns: 1fr; padding: 1.4rem; }
+            .talk h3 { font-size: 1.35rem; }
+            .talk p { font-size: .95rem; }
+
+            .footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1rem 2rem; padding-block: 2.5rem 2rem; }
+            .footer__links { margin-top: 0; text-align: right; }
+            .footer__copy { flex-basis: 100%; margin-top: .5rem; }
+        }
+
+        @media (min-width: 64rem) {
+            .carousel { --visible: 3; }
+            .talks__list { gap: 1.5rem; }
+        }
+
+        /* ===== Accesibilidad: sin movimiento ===== */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <nav class="nav" aria-label="Principal">
+            <a class="nav__brand" href="/" aria-label="Volver al inicio y buscador del blog" title="Ir al blog {{ site_name }}">
+                <div class="nav__logo"><p>JAZ</p></div>
+            </a>
+            <ul class="nav__menu" id="menu">
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#sobre-mi">Sobre mí</a></li>
+                <li><a href="#proyectos">Experiencia</a></li>
+                <li><a href="#presentaciones">Presentaciones</a></li>
+            </ul>
+            <div class="nav__actions">
+                <button
+                    class="theme-toggle"
+                    type="button"
+                    id="theme-toggle"
+                    aria-label="Cambiar entre modo claro y oscuro"
+                    aria-pressed="false"
+                >
+                    <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="4" />
+                            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                        </svg>
+                    </span>
+                    <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z" />
+                        </svg>
+                    </span>
+                    <span class="theme-toggle__label" id="theme-toggle-label">Modo oscuro</span>
+                </button>
+                <button class="nav__toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"></button>
+            </div>
+        </nav>
+    </header>
+    <main>
+        <section class="hero" id="inicio">
+            {% if avatar_image_url %}
+            <div class="hero__photo">
+                <img width="300" src="{{ avatar_image_url }}" alt="{{ hero_name }}">
+            </div>
+            {% endif %}
+            <div class="hero__titles">
+                <h2>{{ hero_name }}</h2>
+                <h1>{{ h1 }}</h1>
+            </div>
+            <p class="hero__text">
+                {%- for seg in hero_segments -%}
+                    {%- if seg.accent -%}<span>{%- for line in seg.lines -%}{{ line }}{%- if not loop.last -%}<br>{%- endif -%}{%- endfor -%}</span>{%- else -%}{%- for line in seg.lines -%}{{ line }}{%- if not loop.last -%}<br>{%- endif -%}{%- endfor -%}{%- endif -%}
+                {%- endfor -%}
+            </p>
+            <div class="hero__links">
+                <a class="btn btn--ghost" href="{{ hero_secondary_cta.target }}"{% if hero_secondary_cta.target_type == 'external' %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                    <span>{{ hero_secondary_cta.label }}</span>
+                </a>
+                <a class="btn btn--solid" href="{{ hero_primary_cta.target }}"{% if hero_primary_cta.target_type == 'external' %} target="_blank" rel="noopener noreferrer"{% endif %}>
+                    <span>{{ hero_primary_cta.label }}</span>
+                </a>
+            </div>
+        </section>
+        <section class="about" id="sobre-mi">
+            <hr>
+            <div class="about__block">
+                <h2 class="section-title">Sobre mí</h2>
+                <p class="about__text">
+                    {%- for lines in about_paragraphs -%}
+                        {%- for line in lines -%}{{ line }}{%- if not loop.last -%}<br>{%- endif -%}{%- endfor -%}
+                        {%- if not loop.last -%}<br>{%- endif -%}
+                    {%- endfor -%}
+                </p>
+            </div>
+            <hr>
+            <div class="tools" id="herramientas">
+                <h2 class="section-title">Mi equipo de herramientas</h2>
+                <div class="carousel">
+                    <button class="carousel__btn carousel__btn--prev" type="button" aria-label="Anterior"></button>
+                    <div class="carousel__viewport">
+                        <div class="carousel__track">
+                            {% for tool in tools %}
+                            <div class="tool"><img src="{{ tool.image_url }}" alt="{{ tool.name }}" loading="lazy"><p>{{ tool.name }}</p></div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <button class="carousel__btn carousel__btn--next" type="button" aria-label="Siguiente"></button>
+                </div>
+            </div>
+        </section>
+        <section class="experience" id="proyectos">
+            <hr>
+            <h2 class="section-title">Experiencia</h2>
+            <div class="cards">
+                {% for exp in experiences %}
+                <article class="card">
+                    <div class="card__head">
+                        <h3><a href="{{ exp.project_url }}" target="_blank" rel="noopener noreferrer">{{ exp.title }}</a></h3>
+                        <span>{{ exp.year }}</span>
+                    </div>
+                    <p>{%- for line in exp.description_lines -%}{{ line }}{%- if not loop.last -%}<br>{%- endif -%}{%- endfor -%}</p>
+                    {% if exp.technologies %}
+                    <ul class="tags">
+                        {% for tech in exp.technologies %}
+                        <li>{{ tech }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        <section class="talks" id="presentaciones">
+            <hr>
+            <h2 class="section-title">Presentaciones</h2>
+            <div class="talks__list">
+                {% for pres in presentations %}
+                <article class="talk">
+                    <img width="300" src="{{ pres.image_url }}" alt="{{ pres.name }}" loading="lazy">
+                    <div>
+                        <div>
+                            <span>{{ pres.event_type }}</span>
+                            <h3>{{ pres.name }}</h3>
+                        </div>
+                        <p>{%- for line in pres.description_lines -%}{{ line }}{%- if not loop.last -%}<br>{%- endif -%}{%- endfor -%}</p>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+    <footer class="footer" id="contacto">
+        <p class="footer__name">Universidad politécnica de Chiapas</p>
+        <ul class="footer__links">
+            <li><a href="https://github.com/intjaviZ" target="_blank" rel="noopener noreferrer">Github</a></li>
+            <li><a href="https://www.linkedin.com/in/javier-antonio-zárate-gómez-a20145315" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+            <li><a href="mailto:elbuenjavizarate@gmail.com">elbuenjavizarate@gmail.com</a></li>
+        </ul>
+        <span class="footer__copy"></span>
+    </footer>
+    <script>
+        (() => {
+            const $ = (s, c = document) => c.querySelector(s);
+            const $$ = (s, c = document) => [...c.querySelectorAll(s)];
+            const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            /* ===== Header: estado al hacer scroll ===== */
+            const header = $('.header');
+            const onScroll = () => header.classList.toggle('is-scrolled', scrollY > 24);
+            onScroll();
+            addEventListener('scroll', onScroll, { passive: true });
+
+            /* ===== Menú móvil ===== */
+            const toggle = $('.nav__toggle');
+            const menu = $('.nav__menu');
+
+            const setMenu = (open) => {
+                menu.classList.toggle('is-open', open);
+                toggle.classList.toggle('is-open', open);
+                toggle.setAttribute('aria-expanded', open);
+                toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+            };
+
+            toggle.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+            menu.addEventListener('click', (e) => e.target.closest('a') && setMenu(false));
+            document.addEventListener('click', (e) => !header.contains(e.target) && setMenu(false));
+            addEventListener('keydown', (e) => e.key === 'Escape' && setMenu(false));
+            matchMedia('(min-width: 48rem)').addEventListener('change', () => setMenu(false));
+
+            /* ===== Enlace activo según la sección visible ===== */
+            const links = $$('.nav__menu a');
+            const spy = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    links.forEach((l) => l.classList.toggle('is-active', l.getAttribute('href') === `#${entry.target.id}`));
+                });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+            $$('main > section[id]').forEach((s) => spy.observe(s));
+
+            /* ===== Carrusel de herramientas ===== */
+            const carousel = $('.carousel');
+            const track = carousel ? $('.carousel__track', carousel) : null;
+            const items = track ? [...track.children] : [];
+            if (carousel && track && items.length > 0) {
+                const viewport = $('.carousel__viewport', carousel);
+                const prev = $('.carousel__btn--prev', carousel);
+                const next = $('.carousel__btn--next', carousel);
+                let index = 0;
+                let startX = null;
+
+                const visible = () => parseInt(getComputedStyle(carousel).getPropertyValue('--visible'), 10) || 1;
+                const maxIndex = () => Math.max(items.length - visible(), 0);
+
+                const go = (n) => {
+                    const max = maxIndex();
+                    index = n > max ? 0 : n < 0 ? max : n; // vuelve al inicio/final (bucle)
+                    track.style.transform = `translateX(${-items[index].offsetLeft}px)`;
+                };
+
+                prev.addEventListener('click', () => go(index - 1));
+                next.addEventListener('click', () => go(index + 1));
+                addEventListener('resize', () => go(Math.min(index, maxIndex())));
+
+                // Teclado
+                carousel.setAttribute('role', 'region');
+                carousel.setAttribute('aria-roledescription', 'carrusel');
+                carousel.setAttribute('aria-label', 'Herramientas');
+                viewport.tabIndex = 0;
+                viewport.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') go(index - 1);
+                    if (e.key === 'ArrowRight') go(index + 1);
+                });
+
+                // Deslizar con el dedo o el mouse
+                viewport.addEventListener('pointerdown', (e) => { startX = e.clientX; });
+                const endDrag = (e) => {
+                    if (startX === null) return;
+                    const dx = e.clientX - startX;
+                    startX = null;
+                    if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1));
+                };
+                viewport.addEventListener('pointerup', endDrag);
+                viewport.addEventListener('pointercancel', () => { startX = null; });
+                viewport.addEventListener('dragstart', (e) => e.preventDefault());
+
+                go(0);
+            }
+
+            /* ===== Aparición escalonada de tarjetas ===== */
+            if (!reduceMotion && 'IntersectionObserver' in window) {
+                const reveal = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        const el = entry.target;
+                        el.classList.add('is-visible');
+                        // Al terminar, se quita la clase para que el hover vuelva a funcionar
+                        el.addEventListener('transitionend', () => el.classList.remove('reveal', 'is-visible'), { once: true });
+                        obs.unobserve(el);
+                    });
+                }, { threshold: 0.15 });
+
+                $$('.card, .talk').forEach((el) => {
+                    const position = [...el.parentElement.children].indexOf(el);
+                    el.style.setProperty('--d', `${(position % 3) * 0.1}s`);
+                    el.classList.add('reveal');
+                    reveal.observe(el);
+                });
+            }
+
+            /* ===== Modo claro / oscuro sincronizado con el blog ===== */
+            const docEl = document.documentElement;
+            const themeBtn = $('#theme-toggle');
+            const themeLabel = $('#theme-toggle-label');
+
+            const applyTheme = (theme) => {
+                docEl.setAttribute('data-theme', theme);
+                const isDark = theme === 'dark';
+                if (themeBtn) {
+                    themeBtn.setAttribute('aria-pressed', String(isDark));
+                    themeBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+                }
+                if (themeLabel) {
+                    themeLabel.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+                }
+            };
+
+            applyTheme(docEl.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+            if (themeBtn) {
+                themeBtn.addEventListener('click', () => {
+                    const next = docEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    applyTheme(next);
+                    try {
+                        localStorage.setItem('blog-theme', next);
+                    } catch (e) {}
+                });
+            }
+
+            /* ===== Copyright del footer ===== */
+            const copy = $('.footer__copy');
+            if (copy) copy.innerHTML = `<strong>@${new Date().getFullYear()}</strong> Javier Antonio Zárate Gómez`;
+        })();
+    </script>
+{% if metrics_beacon %}
+    <script
+        defer
+        src="{{ metrics_beacon.url }}"
+        data-key="{{ metrics_beacon.site_key }}"
+        data-page-type="landing"
+    ></script>
+{% endif %}
+</body>
+</html>

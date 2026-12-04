@@ -1,0 +1,209 @@
+  <script>
+    (function () {
+      var docEl = document.documentElement;
+
+      /* ===== Modo claro / oscuro con persistencia ===== */
+      var themeBtn = document.getElementById('theme-toggle');
+      var themeLabel = document.getElementById('theme-toggle-label');
+
+      function applyTheme(theme) {
+        docEl.setAttribute('data-theme', theme);
+        var isLight = theme === 'light';
+        if (themeBtn) {
+          themeBtn.setAttribute('aria-pressed', String(isLight));
+          themeBtn.setAttribute(
+            'aria-label',
+            isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'
+          );
+        }
+        if (themeLabel) {
+          themeLabel.textContent = isLight ? 'Modo oscuro' : 'Modo claro';
+        }
+      }
+
+      applyTheme(docEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = docEl.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+          applyTheme(next);
+          try {
+            localStorage.setItem('blog-theme', next);
+          } catch (e) {}
+        });
+      }
+
+      /* ===== Menú móvil ===== */
+      var menuToggle = document.getElementById('menu-toggle');
+      var drawer = document.getElementById('mobile-drawer');
+      if (menuToggle && drawer) {
+        function setDrawer(open) {
+          drawer.classList.toggle('is-open', open);
+          menuToggle.setAttribute('aria-expanded', String(open));
+          menuToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+        }
+        menuToggle.addEventListener('click', function () {
+          setDrawer(!drawer.classList.contains('is-open'));
+        });
+        drawer.addEventListener('click', function (e) {
+          if (e.target.closest('a')) setDrawer(false);
+        });
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') setDrawer(false);
+        });
+      }
+
+      /* ===== Filtros por categoría, fecha, búsqueda, orden y vista ===== */
+      var postList = document.getElementById('post-list');
+      if (postList) {
+        var items = Array.prototype.slice.call(postList.querySelectorAll('.post-item'));
+        var catButtons = Array.prototype.slice.call(
+          document.querySelectorAll('[data-filter-category]')
+        );
+        var searchInput = document.getElementById('filter-search');
+        var monthSelect = document.getElementById('filter-month');
+        var dateFromInput = document.getElementById('filter-date-from');
+        var dateToInput = document.getElementById('filter-date-to');
+        var sortSelect = document.getElementById('filter-sort');
+        var clearBtn = document.getElementById('filter-clear');
+        var resetEmptyBtn = document.getElementById('filter-reset-empty');
+        var emptyFiltered = document.getElementById('empty-filtered');
+        var statusEl = document.getElementById('results-status');
+        var viewGridBtn = document.getElementById('view-grid');
+        var viewListBtn = document.getElementById('view-list');
+
+        var activeCategory = 'all';
+
+        function applyFilters() {
+          var query = searchInput ? searchInput.value.trim().toLowerCase() : '';
+          var selectedMonth = monthSelect ? monthSelect.value : '';
+          var dateFrom = dateFromInput ? dateFromInput.value : '';
+          var dateTo = dateToInput ? dateToInput.value : '';
+          var sortOrder = sortSelect ? sortSelect.value : 'newest';
+
+          var sorted = items.slice().sort(function (a, b) {
+            var ta = a.getAttribute('data-published') || '';
+            var tb = b.getAttribute('data-published') || '';
+            if (ta === tb) return 0;
+            return sortOrder === 'oldest' ? (ta < tb ? -1 : 1) : (ta > tb ? -1 : 1);
+          });
+
+          var visibleCount = 0;
+          sorted.forEach(function (item) {
+            var itemCat = item.getAttribute('data-category') || '';
+            var itemDate = item.getAttribute('data-date') || '';
+            var itemMonth = item.getAttribute('data-month') || '';
+            var itemSearch = (item.getAttribute('data-search') || '').toLowerCase();
+
+            var matchesCategory = activeCategory === 'all' || itemCat === activeCategory;
+            var matchesMonth = !selectedMonth || itemMonth === selectedMonth;
+            var matchesFrom = !dateFrom || itemDate >= dateFrom;
+            var matchesTo = !dateTo || itemDate <= dateTo;
+            var matchesQuery = !query || itemSearch.indexOf(query) !== -1;
+
+            var show = matchesCategory && matchesMonth && matchesFrom && matchesTo && matchesQuery;
+            item.hidden = !show;
+            if (show) visibleCount += 1;
+            postList.appendChild(item);
+          });
+
+          var hasActiveFilter =
+            activeCategory !== 'all' ||
+            Boolean(query) ||
+            Boolean(selectedMonth) ||
+            Boolean(dateFrom) ||
+            Boolean(dateTo) ||
+            sortOrder !== 'newest';
+
+          if (clearBtn) clearBtn.hidden = !hasActiveFilter;
+          if (emptyFiltered) emptyFiltered.hidden = visibleCount > 0;
+          if (statusEl) {
+            statusEl.textContent = '';
+            var strong = document.createElement('strong');
+            strong.textContent = String(visibleCount);
+            statusEl.appendChild(document.createTextNode('Mostrando '));
+            statusEl.appendChild(strong);
+            statusEl.appendChild(
+              document.createTextNode(
+                ' de ' + items.length + (items.length === 1 ? ' publicación' : ' publicaciones')
+              )
+            );
+          }
+        }
+
+        function resetAllFilters() {
+          activeCategory = 'all';
+          catButtons.forEach(function (btn) {
+            var isAll = btn.getAttribute('data-filter-category') === 'all';
+            btn.classList.toggle('is-active', isAll);
+            btn.setAttribute('aria-pressed', String(isAll));
+          });
+          if (searchInput) searchInput.value = '';
+          if (monthSelect) monthSelect.value = '';
+          if (dateFromInput) dateFromInput.value = '';
+          if (dateToInput) dateToInput.value = '';
+          if (sortSelect) sortSelect.value = 'newest';
+          applyFilters();
+        }
+
+        catButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            activeCategory = btn.getAttribute('data-filter-category') || 'all';
+            catButtons.forEach(function (other) {
+              var active = other === btn;
+              other.classList.toggle('is-active', active);
+              other.setAttribute('aria-pressed', String(active));
+            });
+            applyFilters();
+          });
+        });
+
+        if (searchInput) searchInput.addEventListener('input', applyFilters);
+        if (monthSelect) monthSelect.addEventListener('change', applyFilters);
+        if (dateFromInput) dateFromInput.addEventListener('change', applyFilters);
+        if (dateToInput) dateToInput.addEventListener('change', applyFilters);
+        if (sortSelect) sortSelect.addEventListener('change', applyFilters);
+        if (clearBtn) clearBtn.addEventListener('click', resetAllFilters);
+        if (resetEmptyBtn) resetEmptyBtn.addEventListener('click', resetAllFilters);
+
+        /* ===== Alternar vista cuadrícula / lista ===== */
+        function setViewMode(mode) {
+          var isList = mode === 'list';
+          postList.classList.toggle('is-list', isList);
+          if (viewGridBtn) {
+            viewGridBtn.classList.toggle('is-active', !isList);
+            viewGridBtn.setAttribute('aria-pressed', String(!isList));
+          }
+          if (viewListBtn) {
+            viewListBtn.classList.toggle('is-active', isList);
+            viewListBtn.setAttribute('aria-pressed', String(isList));
+          }
+          try {
+            localStorage.setItem('blog-view', isList ? 'list' : 'grid');
+          } catch (e) {}
+        }
+
+        if (viewGridBtn && viewListBtn) {
+          var savedView = 'grid';
+          try {
+            savedView = localStorage.getItem('blog-view') || 'grid';
+          } catch (e) {}
+          setViewMode(savedView === 'list' ? 'list' : 'grid');
+          viewGridBtn.addEventListener('click', function () { setViewMode('grid'); });
+          viewListBtn.addEventListener('click', function () { setViewMode('list'); });
+        }
+
+        applyFilters();
+      }
+
+      /* ===== Copyright del footer (reutilizado de la landing page) ===== */
+      var copy = document.querySelector('.footer__copy');
+      if (copy) {
+        copy.textContent = '';
+        var yearEl = document.createElement('strong');
+        yearEl.textContent = '@' + new Date().getFullYear();
+        copy.appendChild(yearEl);
+        copy.appendChild(document.createTextNode(' Javier Antonio Zárate Gómez'));
+      }
+    })();
+  </script>

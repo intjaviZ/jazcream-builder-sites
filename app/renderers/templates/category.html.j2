@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="{{ site_lang }}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ category.name }} · {{ site_name }}</title>
+  <meta name="description" content="Publicaciones en la categoría {{ category.name }} en {{ site_name }}">
+  <link rel="canonical" href="{{ canonical_url }}">
+  <meta name="robots" content="index,follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ category.name }} · {{ site_name }}">
+  <meta property="og:description" content="Publicaciones en la categoría {{ category.name }} en {{ site_name }}">
+  <meta property="og:url" content="{{ canonical_url }}">
+  <meta property="og:site_name" content="{{ site_name }}">
+  <meta property="og:locale" content="{{ site_lang }}">
+  <meta name="twitter:card" content="summary">
+{% include "_blog_styles.html.j2" %}
+{% if metrics_beacon %}
+  <script defer src="{{ metrics_beacon.url }}" data-key="{{ metrics_beacon.site_key }}"></script>
+{% endif %}
+</head>
+<body>
+{% set nav_active = 'category' %}
+{% include "_blog_header.html.j2" %}
+
+  <main>
+    <section class="hero-banner" aria-label="Cabecera de categoría">
+      <div class="container hero-banner__grid">
+        <div class="category-hero-badge">
+          <div class="category-hero-art cover--{{ category_cover_variant }}" aria-hidden="true">
+            {{ category_monogram }}
+          </div>
+          <div>
+            <span class="hero-eyebrow">
+              <span class="hero-eyebrow__dot" aria-hidden="true"></span>
+              Categoría
+            </span>
+            <h1 class="category-heading">{{ category.name }}</h1>
+            <p class="hero-banner__desc">
+              Publicaciones en la categoría {{ category.name }} en {{ site_name }}.
+            </p>
+            <div class="hero-stats">
+              <span class="stat-chip">
+                <strong>{{ total_posts }}</strong> {{ 'publicación' if total_posts == 1 else 'publicaciones' }}
+              </span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-cta-group">
+          <a class="btn-secondary" href="/">&larr; Todas las publicaciones</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog-section" id="publicaciones" aria-label="Publicaciones en {{ category.name }}">
+      <div class="container">
+        <div class="filter-dock" role="region" aria-label="Navegación de categorías y filtros de fecha">
+          <nav class="pill-row" aria-label="Categorías del blog">
+            <a class="filter-pill" href="/">Todas</a>
+            {% for cat in categories %}
+            <a
+              class="filter-pill{% if cat.slug == category.slug %} is-active{% endif %}"
+              href="/categoria/{{ cat.slug }}/"
+              {% if cat.slug == category.slug %}aria-current="page"{% endif %}
+            >
+              <span>{{ cat.name }}</span>
+              <span class="filter-pill__count">{{ cat.count }}</span>
+            </a>
+            {% endfor %}
+          </nav>
+
+          <div class="controls-row">
+            <div class="control-field control-field--search">
+              <label for="filter-search">Buscar en {{ category.name }}</label>
+              <input
+                class="control-input"
+                id="filter-search"
+                type="search"
+                placeholder="Título o palabra clave..."
+                autocomplete="off"
+              >
+            </div>
+
+            <div class="control-field">
+              <label for="filter-month">Mes y año</label>
+              <select class="control-select" id="filter-month">
+                <option value="">Todas las fechas</option>
+                {% for m in months %}
+                <option value="{{ m.value }}">{{ m.label }} ({{ m.count }})</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="date-range-pair">
+              <div class="control-field">
+                <label for="filter-date-from">Desde</label>
+                <input class="control-input" id="filter-date-from" type="date">
+              </div>
+              <div class="control-field">
+                <label for="filter-date-to">Hasta</label>
+                <input class="control-input" id="filter-date-to" type="date">
+              </div>
+            </div>
+
+            <div class="control-field">
+              <label for="filter-sort">Ordenar</label>
+              <select class="control-select" id="filter-sort">
+                <option value="newest">Más recientes</option>
+                <option value="oldest">Más antiguos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-footer">
+            <p class="results-status" id="results-status" aria-live="polite">
+              Mostrando <strong>{{ total_posts }}</strong> de {{ total_posts }} {{ 'publicación' if total_posts == 1 else 'publicaciones' }}
+            </p>
+            <div class="toolbar-right">
+              <button class="btn-clear" type="button" id="filter-clear" hidden>Limpiar filtros</button>
+              <div class="view-switch" role="group" aria-label="Modo de visualización">
+                <button
+                  class="view-switch__btn is-active"
+                  type="button"
+                  id="view-grid"
+                  aria-label="Vista en cuadrícula"
+                  aria-pressed="true"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                    <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                    <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                  </svg>
+                </button>
+                <button
+                  class="view-switch__btn"
+                  type="button"
+                  id="view-list"
+                  aria-label="Vista en lista"
+                  aria-pressed="false"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ul class="post-list" id="post-list">
+          {% for post in posts %}
+{% include "_blog_post_card.html.j2" %}
+          {% endfor %}
+        </ul>
+
+        <div class="empty-state" id="empty-filtered" hidden>
+          <p class="empty-state__title">Sin coincidencias</p>
+          <p class="empty-state__text">
+            No se encontraron publicaciones en {{ category.name }} para el rango de fechas seleccionado.
+          </p>
+          <button class="btn-primary" type="button" id="filter-reset-empty">
+            Restablecer filtros
+          </button>
+        </div>
+      </div>
+    </section>
+
+{% include "_blog_promo.html.j2" %}
+  </main>
+
+{% include "_blog_footer.html.j2" %}
+{% include "_blog_scripts.html.j2" %}
+</body>
+</html>
